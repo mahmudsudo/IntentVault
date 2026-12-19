@@ -3,33 +3,49 @@ import { NextRequest, NextResponse } from "next/server";
 const BASE = process.env.ONECLICK_BASE_URL ?? "https://1click.chaindefuser.com";
 
 export async function POST(request: NextRequest) {
-  const body = await request.json();
-  const required = ["originAsset", "destinationAsset", "amount", "recipient", "refundTo"];
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  }
+
+  const required = ["originAsset", "destinationAsset", "amount", "recipient", "refundTo"] as const;
   for (const field of required) {
     if (typeof body[field] !== "string" || !body[field].trim()) {
-      return NextResponse.json({ error: `Missing ${field}` }, { status: 400 });
+      return NextResponse.json({ error: `Missing or invalid ${field}` }, { status: 400 });
     }
   }
-  if (!/^\d+$/.test(body.amount) || BigInt(body.amount) <= 0n) {
+  const originAsset = body.originAsset as string;
+  const destinationAsset = body.destinationAsset as string;
+  const amount = body.amount as string;
+  const recipient = body.recipient as string;
+  const refundTo = body.refundTo as string;
+
+  if (originAsset.length > 512 || destinationAsset.length > 512 ||
+      recipient.length > 256 || refundTo.length > 256) {
+    return NextResponse.json({ error: "One or more fields exceed the supported length." }, { status: 400 });
+  }
+  if (!/^\d+$/.test(amount) || amount.length > 78 || BigInt(amount) <= 0n) {
     return NextResponse.json({ error: "Amount must be a positive integer in the token's smallest unit." }, { status: 400 });
   }
   const slippage = Number(body.slippageTolerance ?? 100);
   if (!Number.isInteger(slippage) || slippage < 0 || slippage > 500) {
     return NextResponse.json({ error: "Slippage must be between 0 and 500 basis points." }, { status: 400 });
   }
-  if (body.originAsset === body.destinationAsset) {
+  if (originAsset === destinationAsset) {
     return NextResponse.json({ error: "Choose two different assets." }, { status: 400 });
   }
 
   const quoteRequest = {
     dry: true,
     swapType: "EXACT_INPUT",
-    originAsset: body.originAsset,
-    destinationAsset: body.destinationAsset,
-    amount: body.amount,
-    recipient: body.recipient,
+    originAsset,
+    destinationAsset,
+    amount,
+    recipient,
     recipientType: "DESTINATION_CHAIN",
-    refundTo: body.refundTo,
+    refundTo,
     refundType: "ORIGIN_CHAIN",
     slippageTolerance: slippage,
     confidentiality: "basic",
@@ -38,20 +54,30 @@ export async function POST(request: NextRequest) {
 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (process.env.ONECLICK_API_KEY) headers["X-API-Key"] = process.env.ONECLICK_API_KEY;
-  const response = await fetch(`${BASE}/v0/quote`, {
-    method: "POST", headers, body: JSON.stringify(quoteRequest), cache: "no-store",
-  });
-  const payload = await response.json();
-  if (!response.ok) {
-    return NextResponse.json({ error: payload.message ?? "Quote request failed", details: payload }, { status: response.status });
+  try {
+    const response = await fetch(`${BASE}/v0/quote`, {
+      method: "POST", headers, body: JSON.stringify(quoteRequest),
+      cache: "no-store", signal: AbortSignal.timeout(12_000),
+    });
+    const payload: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      const message = payload && typeof payload === "object" && "message" in payload &&
+        typeof payload.message === "string" ? payload.message : "Quote provider rejected the request.";
+      return NextResponse.json({ error: message }, { status: response.status >= 400 && response.status < 600 ? response.status : 502 });
+    }
+    return NextResponse.json({
+      quote: payload,
+      safety: {
+        dryRun: true,
+        confidentiality: "basic",
+        executionStarted: false,
+        warning: "Preview only. No funds have moved. Review the quote and authorize a separate transaction flow before depositing.",
+      },
+    });
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    return NextResponse.json({
+      error: timedOut ? "Quote provider timed out. Please retry." : "Quote provider is temporarily unreachable.",
+    }, { status: 502 });
   }
-  return NextResponse.json({
-    quote: payload,
-    safety: {
-      dryRun: true,
-      confidentiality: "basic",
-      executionStarted: false,
-      warning: "Preview only. No funds have moved. Review the quote and authorize a separate transaction flow before depositing.",
-    },
-  });
 }

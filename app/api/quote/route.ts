@@ -37,6 +37,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Choose two different assets." }, { status: 400 });
   }
 
+  // Optional server-side policy. Caps are denominated in the origin asset's
+  // smallest units; configure per asset to avoid comparing unlike tokens.
+  let caps: Record<string, string> = {};
+  try {
+    const raw: unknown = JSON.parse(process.env.INTENT_ASSET_CAPS ?? "{}");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error();
+    for (const [asset, cap] of Object.entries(raw)) {
+      if (!asset || typeof cap !== "string" || !/^\\d{1,78}$/.test(cap) || BigInt(cap) <= 0n) throw new Error();
+      caps[asset] = cap;
+    }
+  } catch {
+    return NextResponse.json({ error: "Server policy configuration is invalid." }, { status: 503 });
+  }
+  if (Object.keys(caps).length && (!Object.hasOwn(caps, originAsset) || BigInt(amount) > BigInt(caps[originAsset]))) {
+    return NextResponse.json({ error: "Origin asset or amount exceeds the configured policy." }, { status: 403 });
+  }
+
   const quoteRequest = {
     dry: true,
     swapType: "EXACT_INPUT",
@@ -68,7 +85,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       quote: payload,
       safety: {
-        dryRun: true,
+        policyMode: Object.keys(caps).length ? "asset-capped" : "uncapped-preview",
+      dryRun: true,
         confidentiality: "basic",
         executionStarted: false,
         warning: "Preview only. No funds have moved. Review the quote and authorize a separate transaction flow before depositing.",

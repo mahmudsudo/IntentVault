@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     const raw: unknown = JSON.parse(process.env.INTENT_ASSET_CAPS ?? "{}");
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error();
     for (const [asset, cap] of Object.entries(raw)) {
-      if (!asset || typeof cap !== "string" || !/^\\d{1,78}$/.test(cap) || BigInt(cap) <= 0n) throw new Error();
+      if (!asset || typeof cap !== "string" || !/^\d{1,78}$/.test(cap) || BigInt(cap) <= 0n) throw new Error();
       caps[asset] = cap;
     }
   } catch {

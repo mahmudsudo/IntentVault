@@ -52,7 +52,7 @@ Code: https://github.com/mahmudsudo/IntentVault
 - [x] Live asset registry, dry-run and live quote flow
 - [x] Basic/advanced confidentiality options
 - [x] Deposit notification and status tracking
-- [ ] Configure server-side ONECLICK_API_KEY on Render
+- [ ] Optionally configure ONECLICK_JWT or ONECLICK_API_KEY on Render; otherwise disclose the 0.25% unauthenticated provider fee
 - [ ] Complete a small verifiable confidential swap
 - [ ] Publish X post and upload video pitch
 - [ ] Paste all links and settlement evidence into HackQuest

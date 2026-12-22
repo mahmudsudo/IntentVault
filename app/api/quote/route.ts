@@ -40,8 +40,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Slippage must be between 0 and 500 basis points." }, { status: 400 });
   }
   const confidentiality = body.confidentiality ?? "basic";
-  if (!["public","basic","advanced"].includes(String(confidentiality))) {
-    return NextResponse.json({ error: "Confidentiality must be public, basic or advanced." }, { status: 400 });
+  if (!["basic","advanced"].includes(String(confidentiality))) {
+    return NextResponse.json({ error: "Confidentiality must be basic or advanced." }, { status: 400 });
   }
   const dry = body.dry !== false;
   if (!process.env.ONECLICK_API_KEY) {

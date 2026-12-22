@@ -1,45 +1,70 @@
 # IntentVault
 
-A policy-first NEAR Intents quote preview for the BNB Chain privacy hackathon.
+**A policy-first confidential cross-chain swap workspace powered by NEAR Intents 1Click.**
 
-## Current scope
+IntentVault discovers the live supported-asset registry, previews an exact-input swap, commits a live quote, gives the user the quote-specific deposit address, and tracks execution through settlement or refund.
 
-- Fetches the live token registry and requests an exact-input dry-run quote with basic confidentiality.
-- Validates positive integer amounts, distinct assets and a maximum slippage of 500 basis points.
-- Optionally enforces per-origin-asset spend caps on the server.
-- Displays the provider response and explicitly labels the flow as a preview.
+## Implemented
 
-**No funds move.** Wallet authorization, deposit, execution, settlement tracking and revocation are not implemented. Basic confidentiality is a provider request, not a guarantee of end-to-end privacy. This is not an audited wallet.
+- Fetches supported assets live from `GET /v0/tokens`.
+- Converts human-readable amounts into exact integer smallest units using the source token's decimals.
+- Validates asset support against the live registry on the server.
+- Enforces positive amounts, bounded slippage, distinct assets and optional per-asset spending caps.
+- Requests dry-run quote previews.
+- Commits live quotes with `dry: false`, returning a quote-specific deposit address.
+- Supports public, basic-confidential and advanced-confidential quote settings.
+- Supports optional deposit memo display/copy.
+- Notifies 1Click of the origin transaction hash.
+- Polls status until `SUCCESS`, `REFUNDED` or `FAILED`.
+- Keeps provider credentials server-side.
+
+## Flow
+
+1. Select origin and destination assets.
+2. Enter the human-readable amount, recipient and refund address.
+3. Preview the quote without creating a deposit route.
+4. Commit the quote to receive a deposit address.
+5. Send the exact origin asset from your own wallet to the quote-specific address.
+6. Optionally notify 1Click with the transaction hash.
+7. Track status until settlement or refund.
 
 ## Run locally
 
-```sh
+Node.js 22+.
+
+```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Enter amounts in the origin token's smallest units and use valid destination and refund addresses for the selected chains.
+## Environment variables
 
-## Configuration
+- `ONECLICK_BASE_URL` defaults to `https://1click.chaindefuser.com`.
+- `ONECLICK_API_KEY` optional partner key.
+- `ONECLICK_JWT` optional authenticated fee schedule.
+- `INTENT_ASSET_CAPS` optional JSON map from assetId to maximum origin amount in smallest units.
 
-- `ONECLICK_BASE_URL`: optional provider base URL (defaults to the public 1Click API).
-- `ONECLICK_API_KEY`: optional provider API key, server-side only.
-- `INTENT_ASSET_CAPS`: optional JSON object mapping exact origin asset IDs to positive integer strings in smallest units. When nonempty, only listed origin assets are permitted. Invalid configuration fails closed. An empty or absent object means uncapped preview.
+Without an API key, the provider may apply an additional unauthenticated quote fee. Read the quote response and provider terms before sending funds.
 
-Example configuration (replace the key with an actual registry asset ID):
+## Confidentiality
 
-```sh
-INTENT_ASSET_CAPS='{"ASSET_ID_FROM_REGISTRY":"1000000"}'
-```
+Foreign-to-foreign swaps can use `confidentiality: basic` or `advanced` on a standard origin-chain deposit and destination-chain delivery. Confidentiality is a private execution route, not a promise of anonymity or privacy from the service provider. Provider systems process transaction information and apply screening/compliance controls.
 
-## Verification
+## Important safety notes
 
-```sh
-npm run build
-```
+- NEAR Intents currently has no testnet; use small amounts for first transactions.
+- A preview quote does not move funds.
+- A live quote creates a deposit address but still does not move funds.
+- Send only the exact source asset on the correct source chain.
+- Include a deposit memo when the quote requires one.
+- Do not retry after a timeout until you check status.
+- The refund address must be valid on the origin chain.
+- This is unaudited hackathon software.
 
-GitHub Actions checks the production build. A passing build does not establish a successful quote or settlement. Render configuration is in `render.yaml`.
+## References
 
-## Next release gates
-
-Implement explicit wallet authorization, persistent policy and revocation, verified execution and status tracking. Test the full flow with supported assets and record real transaction evidence before claiming cross-chain settlement.
+- [1Click API quickstart](https://docs.agentsonintents.com/integration/distribution-channels/1click-api/quickstart/making-a-request)
+- [Confidential Swaps](https://docs.agentsonintents.com/integration/distribution-channels/1click-api/quickstart/confidential-swaps)
+- [Supported assets](https://docs.agentsonintents.com/resources/asset-support)
+- [1Click status API](https://docs.agentsonintents.com/api-reference/oneclick/check-swap-execution-status)
+- [Confidential Intents terms](https://docs.agentsonintents.com/security-compliance/terms-of-service)

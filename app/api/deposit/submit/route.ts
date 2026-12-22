@@ -6,10 +6,10 @@ export async function POST(request: NextRequest) {
   let body: Record<string,unknown>;
   try { body = await request.json(); }
   catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
-  const { depositAddress, depositMemo, txHash } = body;
+  const { depositAddress, memo, txHash } = body;
   if (typeof depositAddress !== "string" || !depositAddress || depositAddress.length > 256 ||
       typeof txHash !== "string" || !/^(0x)?[a-fA-F0-9]{64}$/.test(txHash) ||
-      (depositMemo !== undefined && depositMemo !== null && typeof depositMemo !== "string")) {
+      (memo !== undefined && memo !== null && typeof memo !== "string")) {
     return NextResponse.json({ error: "A deposit address and valid origin-chain transaction hash are required." }, { status: 400 });
   }
   const headers: Record<string,string> = { "Content-Type": "application/json" };
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   try {
     const response = await fetch(`${BASE}/v0/deposit/submit`, {
       method: "POST", headers,
-      body: JSON.stringify({ depositAddress, ...(depositMemo ? { depositMemo } : {}), txHash }),
+      body: JSON.stringify({ depositAddress, ...(memo ? { memo } : {}), txHash }),
       cache: "no-store", signal: AbortSignal.timeout(10_000),
     });
     const payload = await response.json().catch(() => null);

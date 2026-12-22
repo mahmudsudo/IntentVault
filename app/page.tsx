@@ -71,8 +71,9 @@ export default function Home(){
  }
 
  const tokenLabel=(t:Token)=>`${t.symbol} · ${t.blockchain}`;
- const output=liveQuote.amountOutFormatted??liveQuote.amountOut??quoteBody(preview).amountOutFormatted??quoteBody(preview).amountOut;
- const minOutput=liveQuote.minAmountOutFormatted??liveQuote.minAmountOut??quoteBody(preview).minAmountOutFormatted??quoteBody(preview).minAmountOut;
+ const formatOutput=(q:any,formatted:string,raw:string)=>q[formatted]??(q[raw]!==undefined&&target?formatAtomic(q[raw],target.decimals):undefined);
+ const output=live?formatOutput(liveQuote,"amountOutFormatted","amountOut"):formatOutput(quoteBody(preview),"amountOutFormatted","amountOut");
+ const minOutput=live?formatOutput(liveQuote,"minAmountOutFormatted","minAmountOut"):formatOutput(quoteBody(preview),"minAmountOutFormatted","minAmountOut");
  const expiry=liveQuote.expirationTime??liveQuote.expiry??liveQuote.deadline;
 
  return <main>

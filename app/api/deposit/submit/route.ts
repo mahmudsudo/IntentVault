@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
   const { depositAddress, memo, txHash } = body;
   if (typeof depositAddress !== "string" || !depositAddress || depositAddress.length > 256 ||
       typeof txHash !== "string" || !/^[A-Za-z0-9._:-]{16,256}$/.test(txHash) ||
-      (memo !== undefined && memo !== null && typeof memo !== "string")) {
+      (memo !== undefined && memo !== null && (typeof memo !== "string" || memo.length > 256))) {
     return NextResponse.json({ error: "A deposit address and valid origin-chain transaction hash are required." }, { status: 400 });
   }
   const headers: Record<string,string> = { "Content-Type": "application/json" };

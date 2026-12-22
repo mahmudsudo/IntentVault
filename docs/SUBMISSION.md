@@ -33,6 +33,8 @@ IntentVault adds live asset validation, policy limits, basic/advanced confidenti
 Demo: https://intentvault.onrender.com
 Code: https://github.com/mahmudsudo/IntentVault
 
+@BNBCHAIN #BNBPrivacyHackathon
+
 ## 3-minute video outline
 0:00–0:25 — Problem: a swap quote is not the same as a completed swap. Users need clarity around asset IDs, slippage, deposit addresses, refunds and execution status.
 

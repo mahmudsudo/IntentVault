@@ -52,14 +52,14 @@ export default function Home(){
  async function notifyDeposit(){
   if(!depositAddress||!txHash.trim())return;
   setBusy(true);
-  try{const r=await fetch("/api/deposit/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({depositAddress,depositMemo,txHash:txHash.trim()})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Deposit notification failed.");setMessage("Deposit transaction submitted to 1Click for faster detection.");}
+  try{const r=await fetch("/api/deposit/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({depositAddress,memo:depositMemo,txHash:txHash.trim()})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Deposit notification failed.");setMessage("Deposit transaction submitted to 1Click for faster detection.");}
   catch(e){setMessage(e instanceof Error?e.message:"Could not submit transaction hash.");}
   finally{setBusy(false);}
  }
  async function checkStatus(){
   if(!depositAddress)return;
   setBusy(true);
-  try{const params=new URLSearchParams({depositAddress});if(depositMemo)params.set("depositMemo",depositMemo);const r=await fetch("/api/status?"+params.toString(),{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Status request failed.");setStatus(d);}
+  try{const params=new URLSearchParams({depositAddress});const r=await fetch("/api/status?"+params.toString(),{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Status request failed.");setStatus(d);}
   catch(e){setMessage(e instanceof Error?e.message:"Status lookup failed.");}
   finally{setBusy(false);}
  }

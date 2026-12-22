@@ -40,11 +40,11 @@ npm run dev
 ## Environment variables
 
 - `ONECLICK_BASE_URL` defaults to `https://1click.chaindefuser.com`.
-- `ONECLICK_API_KEY` optional partner key.
+- `ONECLICK_API_KEY` required server-side partner key for quote creation.
 - `ONECLICK_JWT` optional authenticated fee schedule.
 - `INTENT_ASSET_CAPS` optional JSON map from assetId to maximum origin amount in smallest units.
 
-Without an API key, the provider may apply an additional unauthenticated quote fee. Read the quote response and provider terms before sending funds.
+The live quote endpoint requires a 1Click partner API key. Keep it server-side; never expose it as a `NEXT_PUBLIC_*` variable. Read the quote response and provider terms before sending funds.
 
 ## Confidentiality
 

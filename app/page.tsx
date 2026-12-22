@@ -31,7 +31,7 @@ export default function Home(){
  const depositAddress=liveQuote.depositAddress as string|undefined;
  const depositMemo=liveQuote.depositMemo as string|undefined;
 
- useEffect(()=>{let active=true;(async()=>{try{const r=await fetch("/api/tokens");const d=await r.json();if(!r.ok||!Array.isArray(d))throw new Error(d.error||"Registry unavailable.");if(!active)return;setTokens(d);const zec=d.find((t:Token)=>t.symbol==="ZEC"&&/zcash/i.test(t.blockchain));const bnbUsdt=d.find((t:Token)=>t.symbol==="USDT"&&/binance smart chain/i.test(t.blockchain));setOrigin(zec?.assetId??d[0]?.assetId??"");setDestination(bnbUsdt?.assetId??d.find((t:Token)=>t.assetId!==zec?.assetId)?.assetId??"");}catch(e){if(active)setMessage(e instanceof Error?e.message:"Could not load the live token registry.");}})();return()=>{active=false};},[]);
+ useEffect(()=>{let active=true;(async()=>{try{const r=await fetch("/api/tokens");const d=await r.json();if(!r.ok||!Array.isArray(d))throw new Error(d.error||"Registry unavailable.");if(!active)return;setTokens(d);const zec=d.find((t:Token)=>t.symbol==="ZEC"&&/zcash|zec/i.test(t.blockchain));const bnbUsdt=d.find((t:Token)=>t.symbol==="USDT"&&/bnb|binance/i.test(t.blockchain));setOrigin(zec?.assetId??d[0]?.assetId??"");setDestination(bnbUsdt?.assetId??d.find((t:Token)=>t.assetId!==zec?.assetId)?.assetId??"");}catch(e){if(active)setMessage(e instanceof Error?e.message:"Could not load the live token registry.");}})();return()=>{active=false};},[]);
 
  async function requestQuote(dry:boolean){
   setBusy(true);setMessage("");if(dry){setPreview(null);setLive(null);setStatus(null);}

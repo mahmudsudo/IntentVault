@@ -44,6 +44,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Confidentiality must be public, basic or advanced." }, { status: 400 });
   }
   const dry = body.dry !== false;
+  if (!process.env.ONECLICK_API_KEY) {
+    return NextResponse.json({ error: "Configure ONECLICK_API_KEY on the server before requesting a quote. The 1Click quote endpoint requires partner authentication." }, { status: 503 });
+  }
 
   let caps: Record<string,string> = {};
   try {

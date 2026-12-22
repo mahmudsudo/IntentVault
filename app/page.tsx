@@ -85,7 +85,7 @@ export default function Home(){
     <div><label>Maximum slippage (bps, max 500)</label><input value={slippage} onChange={e=>setSlippage(e.target.value)} type="number" min="0" max="500" required/></div>
     <div><label>Destination-chain recipient</label><input value={recipient} onChange={e=>setRecipient(e.target.value)} placeholder="Destination wallet address" required/></div>
     <div><label>Origin-chain refund address</label><input value={refundTo} onChange={e=>setRefundTo(e.target.value)} placeholder="Refund address on source chain" required/></div>
-    <div><label>Execution confidentiality</label><select value={confidentiality} onChange={e=>setConfidentiality(e.target.value)}><option value="basic">Basic confidential</option><option value="advanced">Advanced confidential</option><option value="public">Public</option></select></div>
+    <div><label>Execution confidentiality</label><select value={confidentiality} onChange={e=>setConfidentiality(e.target.value)}><option value="basic">Basic confidential</option><option value="advanced">Advanced confidential</option></select></div>
    </div>
    <button disabled={busy||!tokens.length}>{busy?"Requesting…":"Preview confidential swap"}</button>
   </form><p className="note">The amount is converted to the source token's smallest unit on the server. The app checks both asset IDs against the live 1Click token registry.</p></section>

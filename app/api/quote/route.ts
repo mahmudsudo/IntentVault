@@ -109,9 +109,9 @@ export async function POST(request: NextRequest) {
         policyMode: Object.keys(caps).length ? "asset-capped" : "uncapped",
         confidentiality,
         executionStarted: false,
-        warning: dry
+        warning: (dry
           ? "Preview only. No funds have moved. Commit a separate live quote to receive a deposit address."
-          : "Live deposit route created. No funds have moved until you send tokens to the quote-specific deposit address.",
+          : "Live deposit route created. No funds have moved until you send tokens to the quote-specific deposit address.") + (!process.env.ONECLICK_JWT ? " The unauthenticated fee schedule may include an additional 0.25% provider fee." : ""),
       },
     });
   } catch (error) {

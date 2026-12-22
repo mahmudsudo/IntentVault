@@ -12,7 +12,7 @@ IntentVault discovers the live supported-asset registry, previews an exact-input
 - Enforces positive amounts, bounded slippage, distinct assets and optional per-asset spending caps.
 - Requests dry-run quote previews.
 - Commits live quotes with `dry: false`, returning a quote-specific deposit address.
-- Supports public, basic-confidential and advanced-confidential quote settings.
+- Supports the documented basic and advanced confidentiality modes.
 - Supports optional deposit memo display/copy.
 - Notifies 1Click of the origin transaction hash.
 - Polls status until `SUCCESS`, `REFUNDED` or `FAILED`.

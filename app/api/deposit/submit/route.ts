@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
   const { depositAddress, memo, txHash } = body;
   if (typeof depositAddress !== "string" || !depositAddress || depositAddress.length > 256 ||
-      typeof txHash !== "string" || !/^(0x)?[a-fA-F0-9]{64}$/.test(txHash) ||
+      typeof txHash !== "string" || !/^[A-Za-z0-9._:-]{16,256}$/.test(txHash) ||
       (memo !== undefined && memo !== null && typeof memo !== "string")) {
     return NextResponse.json({ error: "A deposit address and valid origin-chain transaction hash are required." }, { status: 400 });
   }

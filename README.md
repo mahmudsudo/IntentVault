@@ -41,10 +41,10 @@ npm run dev
 
 - `ONECLICK_BASE_URL` defaults to `https://1click.chaindefuser.com`.
 - `ONECLICK_API_KEY` optional partner API key.
-- `ONECLICK_JWT` optional authenticated fee schedule; without it, 1Click may apply an additional 0.25% unauthenticated fee.
+- `ONECLICK_JWT` optional partner JWT for the authenticated fee schedule. The API accepts the partner JWT as `X-API-Key` or `Authorization: Bearer`.
 - `INTENT_ASSET_CAPS` optional JSON map from assetId to maximum origin amount in smallest units.
 
-The live quote endpoint requires a 1Click partner API key. Keep it server-side; never expose it as a `NEXT_PUBLIC_*` variable. Read the quote response and provider terms before sending funds.
+Partner credentials are optional for the standard 1Click quote flow. Without a partner JWT, most non-`ANY_INPUT` quotes incur an additional 0.25% (25 bps) platform fee; authenticated requests use the partner fee schedule. Keep any credentials server-side; never expose them as `NEXT_PUBLIC_*` variables. Read the quote response and provider terms before sending funds.
 
 ## Confidentiality
 
@@ -52,7 +52,7 @@ Foreign-to-foreign swaps can use `confidentiality: basic` or `advanced` on a sta
 
 ## Important safety notes
 
-- NEAR Intents currently has no testnet; use small amounts for first transactions.
+- NEAR Intents currently has no testnet. Do not use funds you cannot afford to lose, and verify the live quote, source chain, asset, deposit address, memo and refund address before any transfer.
 - A preview quote does not move funds.
 - A live quote creates a deposit address but still does not move funds.
 - Send only the exact source asset on the correct source chain.

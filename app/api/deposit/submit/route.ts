@@ -14,6 +14,7 @@ export async function POST(request: NextRequest) {
   }
   const headers: Record<string,string> = { "Content-Type": "application/json" };
   if (process.env.ONECLICK_API_KEY) headers["X-API-Key"] = process.env.ONECLICK_API_KEY;
+  if (process.env.ONECLICK_JWT) headers.Authorization = `Bearer ${process.env.ONECLICK_JWT}`;
   try {
     const response = await fetch(`${BASE}/v0/deposit/submit`, {
       method: "POST", headers,

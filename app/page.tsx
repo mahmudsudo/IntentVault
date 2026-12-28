@@ -59,7 +59,7 @@ export default function Home(){
  async function checkStatus(){
   if(!depositAddress)return;
   setBusy(true);
-  try{const params=new URLSearchParams({depositAddress});const r=await fetch("/api/status?"+params.toString(),{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Status request failed.");setStatus(d);}
+  try{const params=new URLSearchParams({depositAddress});if(depositMemo)params.set("depositMemo",depositMemo);const r=await fetch("/api/status?"+params.toString(),{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Status request failed.");setStatus(d);}
   catch(e){setMessage(e instanceof Error?e.message:"Status lookup failed.");}
   finally{setBusy(false);}
  }
